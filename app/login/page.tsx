@@ -1,4 +1,5 @@
-import { EMAIL_PROVIDER_ID, signIn } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { EMAIL_PROVIDER_ID, auth, signIn } from "@/lib/auth";
 import { getI18n } from "@/lib/i18n/server";
 import { getCampaignTemplate } from "@/lib/templates/campaign-templates";
 import { DemoNotice } from "@/components/demo-notice";
@@ -65,6 +66,15 @@ export default async function LoginPage({
     ? `/campaigns/new?template=${selectedTemplate.slug}`
     : null;
   const callbackUrl = params.callbackUrl ?? templateCallbackUrl ?? "/dashboard";
+
+  // Already signed in with a valid session: skip the form. Only same-site
+  // paths are followed, so a crafted callbackUrl can't redirect elsewhere.
+  const session = await auth();
+  if (session?.user) {
+    redirect(
+      callbackUrl.startsWith("/") && !callbackUrl.startsWith("//") ? callbackUrl : "/dashboard"
+    );
+  }
 
   async function sendMagicLink(formData: FormData) {
     "use server";
