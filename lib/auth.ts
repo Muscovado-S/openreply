@@ -5,6 +5,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/db/client";
 import { ensureWorkspaceForUser, getPrimaryWorkspace } from "@/lib/workspace";
 import { isEmailAllowedToSignIn } from "@/lib/env";
+import { withSignInConfirmation } from "@/lib/sign-in-confirmation";
 
 type AdapterPrismaClient = Parameters<typeof PrismaAdapter>[0];
 
@@ -23,12 +24,16 @@ export const EMAIL_PROVIDER_ID = smtpServer ? "nodemailer" : "resend";
 export const authConfig = {
   adapter: PrismaAdapter(prisma as unknown as AdapterPrismaClient),
   providers: [
-    smtpServer
-      ? Nodemailer({ server: smtpServer, from: emailFrom })
-      : Resend({
-          apiKey: process.env.RESEND_API_KEY ?? "missing-resend-api-key",
-          from: emailFrom,
-        }),
+    // The emailed link opens a confirm page first, so a mail scanner that
+    // opens links cannot spend the one-time token (see sign-in-confirmation).
+    withSignInConfirmation(
+      smtpServer
+        ? Nodemailer({ server: smtpServer, from: emailFrom })
+        : Resend({
+            apiKey: process.env.RESEND_API_KEY ?? "missing-resend-api-key",
+            from: emailFrom,
+          })
+    ),
   ],
   callbacks: {
     // Runs before the magic link is sent, so a blocked address never receives
