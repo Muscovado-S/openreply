@@ -72,7 +72,7 @@ The web app receives the webhook and serves the dashboard. A separate worker pro
 2. Deploy the app and worker. Both paths need PostgreSQL, Redis, a public HTTPS URL, and email delivery for magic-link sign-in.
 3. Connect an Instagram Business or Creator account in Settings, create a campaign, and test a keyword comment from another account.
 
-Read [docs/setup.md](docs/setup.md) for the complete walkthrough, including a provider-aware AI assistant prompt. Existing accounts are never automatically migrated. Check [Zernio's feature limits](docs/zernio.md#feature-availability) before choosing.
+Read [docs/setup.md](docs/setup.md) for the complete walkthrough, including a provider-aware AI assistant prompt. If a campaign does not answer a comment, see [troubleshooting](docs/troubleshooting.md). Existing accounts are never automatically migrated. Check [Zernio's feature limits](docs/zernio.md#feature-availability) before choosing.
 
 Moving from ManyChat or another DM tool? Disconnect it from the Instagram account and give OpenReply control of conversations in Meta Business Suite, or button taps in DMs will fail with "not the thread owner". See [Migrating from ManyChat](docs/setup.md#migrating-from-manychat-or-another-dm-tool-give-openreply-control-of-conversations).
 

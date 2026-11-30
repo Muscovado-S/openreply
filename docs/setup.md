@@ -228,6 +228,8 @@ If your primary domain ever changes, update this callback URL to the new domain.
 
 Real comment webhooks are only delivered when the app is in Live state. In Development mode, only the console Test button delivers events. This is the single most common reason for "I set everything up and nothing happens."
 
+Development mode also hides comments from the Graph API. Reading a post's comments returns an empty list (`data: []`) with no error, even when the post shows comments, so the polling reconciler cannot pick them up either (issue #64).
+
 Go to the Publish item in the left sidebar. Set the privacy policy, terms of service, and data deletion URLs first, or it will not let you publish. OpenReply ships these pages, on your Vercel domain:
 
 ```
@@ -319,6 +321,8 @@ Meta's `/me` returns two IDs. The `id` field is app-scoped. The `user_id` field 
 Hit `/api/health` any time. It reports the database, Redis, queue, and worker heartbeat. If `worker.healthy` is false, the worker is not running or cannot reach Redis, and no DM will send even though webhooks are being received.
 
 If you want to inspect where a comment stopped, the Postgres tables tell you: `WebhookEvent` for delivery, `DmLog` for send status and errors, `OperationalEvent` for worker crashes and the polling reconciler's sweep logs.
+
+If a comment got no reply, [troubleshooting](troubleshooting.md) walks through these checks in order.
 
 ## Local development
 
